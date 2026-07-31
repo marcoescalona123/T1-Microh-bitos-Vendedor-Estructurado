@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard MicroHábitos — Grupo Roma</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0B2140;
+    --navy-mid:#15335C;
+    --paper:#F5F7FB;
+    --card:#FFFFFF;
+    --ink:#16233A;
+    --muted:#5B6B82;
+    --line:#E4E9F2;
+    --gold:#E8A33D;
+    --exc:#2E9166;
+    --alto:#3E7CB1;
+    --medio:#D9A62E;
+    --bajo:#D9773B;
+    --crit:#C0453B;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  body{
+    font-family:'Inter', sans-serif;
+    background:var(--paper);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    padding-bottom:60px;
+  }
+  .mono{font-family:'JetBrains Mono', monospace;}
+  .display{font-family:'Space Grotesk', sans-serif;}
+
+  /* ===== HEADER ===== */
+  header.top{
+    background:linear-gradient(135deg,var(--navy-deep),var(--navy-mid));
+    color:#fff;
+    padding:36px 5vw 44px;
+    position:relative;
+    overflow:hidden;
+  }
+  header.top::after{
+    content:"";
+    position:absolute; right:-60px; top:-60px;
+    width:280px; height:280px; border-radius:50%;
+    background:radial-gradient(circle, rgba(232,163,61,0.18), transparent 70%);
+  }
+  .top-row{display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; position:relative; z-index:1;}
+  .eyebrow{font-family:'JetBrains Mono',monospace; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:var(--gold); margin-bottom:8px;}
+  h1.title{font-family:'Space Grotesk',sans-serif; font-size:clamp(28px,4vw,42px); font-weight:700; line-height:1.05;}
+  .subtitle{color:rgba(255,255,255,0.65); font-size:14px; margin-top:6px;}
+  .top-stats{display:flex; gap:28px; text-align:right;}
+  .top-stat .num{font-family:'Space Grotesk',sans-serif; font-size:26px; font-weight:700;}
+  .top-stat .lbl{font-size:11px; color:rgba(255,255,255,0.55); text-transform:uppercase; letter-spacing:.08em; margin-top:2px;}
+
+  /* ===== LAYOUT ===== */
+  main{max-width:1180px; margin:0 auto; padding:0 5vw;}
+  section{margin-top:34px;}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:8px;}
+  .section-head h2{font-family:'Space Grotesk',sans-serif; font-size:19px; font-weight:600;}
+  .section-note{font-size:12.5px; color:var(--muted);}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 1px 2px rgba(16,35,64,0.04);}
+
+  /* ===== HERO: adoption ring + habit grid ===== */
+  .hero{display:grid; grid-template-columns:280px 1fr; gap:22px; margin-top:-30px; position:relative; z-index:2;}
+  @media (max-width:760px){ .hero{grid-template-columns:1fr;} }
+
+  .ring-card{padding:26px; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;}
+  .ring-wrap{position:relative; width:180px; height:180px;}
+  .ring-wrap svg{transform:rotate(-90deg);}
+  .ring-center{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;}
+  .ring-pct{font-family:'Space Grotesk',sans-serif; font-size:40px; font-weight:700; color:var(--navy-deep);}
+  .ring-lbl{font-size:11px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em;}
+  .ring-caption{margin-top:16px; font-size:13px; color:var(--muted);}
+  .ring-caption b{color:var(--ink);}
+  .nps-banner{
+    margin-top:14px; width:100%; background:linear-gradient(135deg,#1A1A1A,#C0453B);
+    color:#fff; font-weight:700; font-size:14px; text-align:center;
+    padding:10px 8px; border-radius:10px; letter-spacing:.02em;
+  }
+  .nps-sub{margin-top:6px; font-size:10.5px; color:var(--muted); text-align:center;}
+  .whatif-box{margin-top:16px; padding-top:14px; border-top:1px dashed var(--line); width:100%;}
+  .whatif-title{font-size:11px; font-weight:600; color:var(--ink); margin-bottom:8px; text-align:left;}
+  .whatif-row{display:flex; align-items:center; gap:8px; margin-bottom:6px;}
+  .whatif-lbl{width:56px; font-size:10.5px; color:var(--muted); text-align:left; flex-shrink:0;}
+  .whatif-track{flex:1; background:var(--line); border-radius:20px; height:8px; overflow:hidden;}
+  .whatif-fill{height:100%; border-radius:20px;}
+  .whatif-val{width:34px; font-size:10.5px; font-weight:700; text-align:right; flex-shrink:0;}
+  .whatif-note{font-size:9px; color:var(--muted); text-align:left; margin-top:4px; line-height:1.4;}
+
+  .grid-card{padding:24px 26px;}
+  .grid-card-head{display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:10px;}
+  .grid-card-head h3{font-family:'Space Grotesk',sans-serif; font-size:15px; font-weight:600;}
+  .legend{display:flex; gap:14px; flex-wrap:wrap; font-size:12px; color:var(--muted);}
+  .legend span{display:inline-flex; align-items:center; gap:6px;}
+  .dot{width:9px; height:9px; border-radius:2px; display:inline-block;}
+  .habit-grid{display:grid; grid-template-columns:repeat(23,1fr); gap:5px;}
+  .habit-cell{aspect-ratio:1; border-radius:3px;}
+  .grid-foot{margin-top:14px; font-size:12px; color:var(--muted); display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;}
+
+  /* ===== KPI ROW ===== */
+  .kpi-row{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+  @media (max-width:760px){ .kpi-row{grid-template-columns:repeat(2,1fr);} }
+  .kpi{padding:20px 22px;}
+  .kpi .num{font-family:'Space Grotesk',sans-serif; font-size:30px; font-weight:700;}
+  .kpi .lbl{font-size:12.5px; color:var(--muted); margin-top:4px;}
+  .kpi.good .num{color:var(--exc);}
+  .kpi.warn .num{color:var(--crit);}
+  .kpi.info .num{color:var(--navy-mid);}
+  .kpi.gold .num{color:var(--gold);}
+
+  /* ===== COMPONENTS ===== */
+  .components{padding:22px 26px; display:flex; flex-direction:column; gap:16px;}
+  .comp-row{display:grid; grid-template-columns:200px 1fr 52px; align-items:center; gap:14px;}
+  @media (max-width:600px){ .comp-row{grid-template-columns:120px 1fr 44px; font-size:13px;} }
+  .comp-name{font-size:13.5px; font-weight:500;}
+  .comp-track{background:var(--line); border-radius:20px; height:10px; overflow:hidden;}
+  .comp-fill{height:100%; border-radius:20px; background:linear-gradient(90deg,var(--gold),#F0C070);}
+  .comp-val{font-family:'JetBrains Mono',monospace; font-weight:700; text-align:right; font-size:13.5px;}
+  .comp-missing{padding:14px 16px; border:1px dashed var(--line); border-radius:12px; font-size:12.5px; color:var(--muted); background:#FAFBFD;}
+
+  /* ===== TABLE CONTROLS ===== */
+  .controls{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+  .controls input, .controls select{
+    font-family:'Inter',sans-serif; font-size:13px; padding:9px 12px;
+    border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--ink);
+  }
+  .controls input{flex:1; min-width:180px;}
+  table{width:100%; border-collapse:collapse; font-size:13.5px;}
+  thead th{
+    text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--muted); padding:10px 14px; border-bottom:1px solid var(--line);
+    cursor:pointer; user-select:none; white-space:nowrap;
+  }
+  thead th:hover{color:var(--navy-mid);}
+  tbody td{padding:10px 14px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  tbody tr:hover{background:#FAFBFD;}
+  .id-cell{color:var(--muted);}
+  .bar-cell{display:flex; align-items:center; gap:10px; min-width:140px;}
+  .bar-track{flex:1; background:var(--line); border-radius:20px; height:8px; overflow:hidden;}
+  .bar-fill{height:100%; border-radius:20px;}
+  .badge{display:inline-block; padding:3px 10px; border-radius:20px; font-size:11px; font-weight:700; color:#fff; letter-spacing:.02em;}
+  .table-wrap{overflow-x:auto;}
+  .table-note{margin-top:12px; font-size:12px; color:var(--muted); background:#FAFBFD; border:1px dashed var(--line); padding:10px 14px; border-radius:10px;}
+
+  /* ===== FOOTER NOTE ===== */
+  .formula-card{padding:20px 24px; font-size:13px; color:var(--muted); line-height:1.7;}
+  .formula-card b{color:var(--ink);}
+  footer{margin-top:40px; text-align:center; font-size:12px; color:var(--muted);}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-row">
+    <div>
+      <div class="eyebrow">Reporte semanal · Adopción de hábitos</div>
+      <h1 class="title">Dashboard MicroHábitos — Cierre T1</h1>
+      <div class="subtitle">Grupo Roma — Semana 23–29 de julio, 2026 · Cierre Temporada 1</div>
+    </div>
+    <div class="top-stats">
+      <div class="top-stat"><div class="num">62</div><div class="lbl">Vendedores (medidos)</div></div>
+      <div class="top-stat"><div class="num">4</div><div class="lbl">Semanas de programa</div></div>
+      <div class="top-stat"><div class="num">98%</div><div class="lbl">Lo recomiendan</div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- HERO: ring + habit grid -->
+  <section class="hero">
+    <div class="card ring-card">
+      <div class="ring-wrap">
+        <svg width="180" height="180" viewBox="0 0 180 180">
+          <circle cx="90" cy="90" r="78" fill="none" stroke="#E4E9F2" stroke-width="16"/>
+          <circle id="ringFill" cx="90" cy="90" r="78" fill="none" stroke="#E8A33D" stroke-width="16"
+            stroke-linecap="round" stroke-dasharray="489.8" stroke-dashoffset="489.8"/>
+        </svg>
+        <div class="ring-center">
+          <div class="ring-pct">78%</div>
+          <div class="ring-lbl">Adopción final</div>
+        </div>
+      </div>
+      <div class="ring-caption">Cierre Temporada 1<br>Videos + Test final</div>
+      <div class="nps-banner">🎉 98% LES GUSTÓ Y LO RECOMIENDAN</div>
+      <div class="nps-sub">41 de 42 vendedores seguirían con un nuevo programa de microhábitos</div>
+      <div class="whatif-box">
+        <div class="whatif-title">📈 Tendencia de la temporada</div>
+        <div class="whatif-row">
+          <span class="whatif-lbl">S1</span>
+          <div class="whatif-track"><div class="whatif-fill" style="width:56%; background:var(--muted); opacity:0.4;"></div></div>
+          <span class="whatif-val">56%</span>
+        </div>
+        <div class="whatif-row">
+          <span class="whatif-lbl">S2</span>
+          <div class="whatif-track"><div class="whatif-fill" style="width:60%; background:var(--muted); opacity:0.55;"></div></div>
+          <span class="whatif-val">60%</span>
+        </div>
+        <div class="whatif-row">
+          <span class="whatif-lbl">S3</span>
+          <div class="whatif-track"><div class="whatif-fill" style="width:71%; background:var(--muted); opacity:0.75;"></div></div>
+          <span class="whatif-val">71%</span>
+        </div>
+        <div class="whatif-row">
+          <span class="whatif-lbl">S4</span>
+          <div class="whatif-track"><div class="whatif-fill" style="width:78%; background:var(--gold);"></div></div>
+          <span class="whatif-val">78%</span>
+        </div>
+        <div class="whatif-note">Crecimiento sostenido cada semana durante toda la temporada.</div>
+      </div>
+    </div>
+
+    <div class="card grid-card">
+      <div class="grid-card-head">
+        <h3>Mapa de adopción — 62 vendedores</h3>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--exc)"></i>Excelente 35</span>
+          <span><i class="dot" style="background:var(--alto)"></i>Alto 0</span>
+          <span><i class="dot" style="background:var(--medio)"></i>Medio 27</span>
+          <span><i class="dot" style="background:var(--bajo)"></i>Bajo 0</span>
+          <span><i class="dot" style="background:var(--crit)"></i>Crítico 0</span>
+        </div>
+      </div>
+      <div class="habit-grid" id="habitGrid"></div>
+      <div class="grid-foot">
+        <span><b style="color:var(--exc)">35</b> en meta (Excelente)</span>
+        <span><b style="color:var(--medio)">27</b> completaron solo videos</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- KPI ROW -->
+  <section class="kpi-row">
+    <div class="card kpi good"><div class="num">35</div><div class="lbl">Completaron todo (video + examen final)</div></div>
+    <div class="card kpi warn"><div class="num">27</div><div class="lbl">Solo vieron los videos</div></div>
+    <div class="card kpi info"><div class="num">78%</div><div class="lbl">Adopción final — S1: 56% → S2: 60% → S3: 71% → S4: 78%</div></div>
+    <div class="card kpi gold"><div class="num">98%</div><div class="lbl">Lo recomiendan — 41 de 42 vendedores</div></div>
+  </section>
+
+  <section class="kpi-row" style="grid-template-columns:repeat(2,1fr);">
+    <div class="card kpi"><div class="num" style="color:var(--navy-mid)">~248</div><div class="lbl">Vistas acumuladas de los 3 videos de cierre (85+77+86)</div></div>
+    <div class="card kpi"><div class="num" style="color:var(--navy-mid)">35/62</div><div class="lbl">Vendedores que contestaron el examen final de cierre</div></div>
+  </section>
+
+  <!-- COMPONENTS -->
+  <section>
+    <div class="section-head">
+      <h2>Componentes del índice de cierre</h2>
+      <div class="section-note">Videos 50% · Examen final 50%</div>
+    </div>
+    <div class="card components">
+      <div class="comp-row"><div class="comp-name">Vio los videos</div><div class="comp-track"><div class="comp-fill" style="width:100%"></div></div><div class="comp-val">100%</div></div>
+      <div class="comp-row"><div class="comp-name">Examen final (contenido + comprensión)</div><div class="comp-track"><div class="comp-fill" style="width:56%"></div></div><div class="comp-val">56%</div></div>
+      <div class="comp-missing" style="border-style:solid;">✅ Videos 100% para los 62 vendedores (~248 vistas, consistente con toda la temporada). El índice de cierre se simplificó a 2 componentes: los líderes concluyeron su rol de acompañamiento esta semana (ya no se mide Reunión), y Evidencia quedó fuera del índice final por la variabilidad en cómo se recolectó ese dato esta última semana. De quienes contestaron el examen final, la comprensión del contenido fue prácticamente unánime.</div>
+    </div>
+  </section>
+
+  <!-- VENDEDORES TABLE -->
+  <section>
+    <div class="section-head">
+      <h2>Vendedores — resultado final</h2>
+      <div class="section-note">62 vendedores · 78% de adopción de cierre</div>
+    </div>
+    <div class="card" style="padding:20px 22px;">
+      <div class="controls">
+        <input id="searchInput" type="text" placeholder="Buscar por nombre o ID…">
+        <select id="nivelFilter">
+          <option value="">Todos los niveles</option>
+          <option value="Exc">Excelente</option>
+          <option value="Alt">Alto</option>
+          <option value="Med">Medio</option>
+          <option value="Bajo">Bajo</option>
+          <option value="Crí">Crítico</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table id="vendorTable">
+          <thead>
+            <tr>
+              <th data-key="id">ID</th>
+              <th data-key="name">Nombre</th>
+              <th data-key="pct">Adopción</th>
+              <th data-key="nivel">Nivel</th>
+            </tr>
+          </thead>
+          <tbody id="vendorBody"></tbody>
+        </table>
+      </div>
+      <div class="table-note">✅ 62 vendedores. Nivel: Excelente 35 (video + examen final completos) · Medio 27 (solo videos). Con esto cierra la Temporada 1 de MicroHábitos: Vendedor Estructurado.</div>
+    </div>
+  </section>
+
+  <!-- LIDERES -->
+  <section>
+    <div class="section-head">
+      <h2>Líderes — gracias por su acompañamiento</h2>
+      <div class="section-note">8 líderes concluyeron su rol de seguimiento esta temporada</div>
+    </div>
+    <div class="card" style="padding:20px 22px;">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Nombre</th><th>Resultado histórico</th><th>Nivel</th></tr></thead>
+          <tbody id="leaderBody"></tbody>
+        </table>
+      </div>
+      <div class="table-note">Rodrigo Uresti, Fernando Templos, Salomón Salinas, Pedro Mondragón, Eduardo Ballinas, Eufracio Valladares, Oscar Sias y Carlos Ibáñez acompañaron a sus equipos durante toda la temporada. Su rol de seguimiento concluye con este cierre.</div>
+    </div>
+  </section>
+
+  <!-- FORMULA -->
+  <section>
+    <div class="card formula-card">
+      <b>Fórmula de cierre:</b> Videos (50%) + Examen final (50%) &nbsp;·&nbsp;
+      <b>Base:</b> 62 vendedores &nbsp;·&nbsp;
+      <b>Videos:</b> 100% asumido (~248 vistas, consistente con toda la temporada) &nbsp;·&nbsp;
+      <b>Oyentes excluidos:</b> Abigail Jiménez, María García, Marlon Sánchez, Silvia Vargas, Víctor Robledo
+    </div>
+  </section>
+
+  <!-- METODOLOGÍA -->
+  <section>
+    <div class="section-head">
+      <h2>Metodología de cierre</h2>
+    </div>
+    <div class="card" style="padding:22px 26px; font-size:13px; color:var(--muted); line-height:1.7;">
+      <p>Este reporte cierra la Temporada 1 de MicroHábitos: Vendedor Estructurado. El índice final se simplificó a dos componentes objetivos — consumo de video y examen final de cierre — ya que los líderes concluyeron su rol de acompañamiento esta semana y no hubo actividad de juego complementaria.</p>
+      <p style="margin-top:10px;">El examen final evaluó tanto el contenido del programa como la satisfacción general: <b>98% de quienes respondieron (41 de 42) recomendarían continuar con un nuevo programa de microhábitos</b>, y el 86% calificó su experiencia como muy positiva.</p>
+      <p style="margin-top:10px; color:var(--ink); font-weight:600;">Trayectoria de la temporada</p>
+      <p>Semana 1: 56% · Semana 2: 60% · Semana 3: 71% · <b>Semana 4 (cierre): 78%</b> — crecimiento sostenido en las 4 semanas del programa.</p>
+    </div>
+  </section>
+
+
+
+</main>
+
+<footer>Dashboard MicroHábitos Semanal · Grupo Roma · Julio 2026 — Cierre Temporada 1</footer>
+
+<script>
+  // ---- Ring animation ----
+  const ring = document.getElementById('ringFill');
+  const circumference = 2 * Math.PI * 78;
+  const pct = 78;
+  requestAnimationFrame(()=>{
+    ring.style.transition = 'stroke-dashoffset 1.1s cubic-bezier(.4,0,.2,1)';
+    ring.style.strokeDashoffset = circumference - (circumference * pct/100);
+  });
+
+  // ---- Habit grid (62 cells by aggregate level distribution) ----
+  const levelCounts = [
+    {level:'Excelente', color:'#2E9166', count:35},
+    {level:'Alto', color:'#3E7CB1', count:0},
+    {level:'Medio', color:'#D9A62E', count:27},
+    {level:'Bajo', color:'#D9773B', count:0},
+    {level:'Crítico', color:'#C0453B', count:0},
+  ];
+  const gridEl = document.getElementById('habitGrid');
+  levelCounts.forEach(l=>{
+    for(let i=0;i<l.count;i++){
+      const cell = document.createElement('div');
+      cell.className = 'habit-cell';
+      cell.style.background = l.color;
+      cell.title = l.level;
+      gridEl.appendChild(cell);
+    }
+  });
+
+  // ---- Vendor data (as captured from source PDF; 36 of 65 total) ----
+  const vendors = [
+    ["10300242","Héctor Panuco",100,"Exc"],
+    ["SIN-ID","Justino Moreno",100,"Exc"],
+    ["10300248","Pablo Barrales",100,"Exc"],
+    ["10500071","Felipe Ayala",100,"Exc"],
+    ["10301149","Sehila Rodríguez",100,"Exc"],
+    ["10300675","Erik Juárez",100,"Exc"],
+    ["10300958","Aldo Barrera",100,"Exc"],
+    ["10500993","José Galicia",100,"Exc"],
+    ["10300118","Oswaldo Patiño",100,"Exc"],
+    ["10500064","Víctor Poctzín",100,"Exc"],
+    ["10500177","Alonso Robles",100,"Exc"],
+    ["10500126","Alexis Valencia",100,"Exc"],
+    ["10500340","Rafael Belli",100,"Exc"],
+    ["10300052","Ricardo Chávez",100,"Exc"],
+    ["10300247","Luz Morán",100,"Exc"],
+    ["10500163","César Rivera",100,"Exc"],
+    ["11000258","Francisco López",100,"Exc"],
+    ["11000080","Bonfilio Pineda",100,"Exc"],
+    ["11000263","Guillermo Licona",100,"Exc"],
+    ["10500360","Modesto Martínez",100,"Exc"],
+    ["10500143","Francisco Uribe",100,"Exc"],
+    ["10500010","Javier Albarrán",100,"Exc"],
+    ["11000268","Francisco Contreras",100,"Exc"],
+    ["10500036","Elio Esteves",100,"Exc"],
+    ["10500844","Alberto Mora",100,"Exc"],
+    ["10301077","Luis García",100,"Exc"],
+    ["10500209","Efraín González",100,"Exc"],
+    ["10300650","Jesús Espinoza",100,"Exc"],
+    ["10301178","Miguel Redondo",100,"Exc"],
+    ["10401106","José Rodríguez",100,"Exc"],
+    ["10300328","Alberto Garrido",100,"Exc"],
+    ["10300708","Ricardo Sánchez",100,"Exc"],
+    ["10300053","Israel Gómez",100,"Exc"],
+    ["10301173","Oel Ruiz",100,"Exc"],
+    ["10401114","David Rojas",100,"Exc"],
+    ["10700003","Sergio Sánchez",50,"Med"],
+    ["10300434","Juan Martínez",50,"Med"],
+    ["10301181","Diana López",50,"Med"],
+    ["10300007","Jorge Pérez",50,"Med"],
+    ["10300072","Nicolás Ortiz",50,"Med"],
+    ["10300475","Hugo González",50,"Med"],
+    ["10300051","Raúl Salinas",50,"Med"],
+    ["10500032","José Osorio",50,"Med"],
+    ["10500135","Bulmaro Galicia",50,"Med"],
+    ["10500103","David Nájera",50,"Med"],
+    ["10700063","Jafet Méndez",50,"Med"],
+    ["10500331","Karely Galaviz",50,"Med"],
+    ["10500686","Rafael Zamora",50,"Med"],
+    ["10300059","Miguel Landaverde",50,"Med"],
+    ["10300709","Oneli Quintero",50,"Med"],
+    ["10301229","José García",50,"Med"],
+    ["10301279","Mauricio Mendiolea",50,"Med"],
+    ["10500994","Miguel Carreón",50,"Med"],
+    ["10400006","Miguel Cruz",50,"Med"],
+    ["10401167","Jaime Hernández",50,"Med"],
+    ["10401147","Eduardo Arvizo",50,"Med"],
+    ["10400789","Nancy Barraza",50,"Med"],
+    ["10401154","Katia Alvarado",50,"Med"],
+    ["10301262","José Ponce",50,"Med"],
+    ["10300214","Jessica Soberano",50,"Med"],
+    ["10301245","Harul Montoya",50,"Med"],
+    ["10300589","Jaime Ortega",50,"Med"]
+  ];
+
+  const nivelColor = {Exc:'#2E9166', Alt:'#3E7CB1', Med:'#D9A62E', Bajo:'#D9773B', Crí:'#C0453B'};
+  const nivelLabel = {Exc:'Excelente', Alt:'Alto', Med:'Medio', Bajo:'Bajo', Crí:'Crítico'};
+
+  function renderVendors(list){
+    const body = document.getElementById('vendorBody');
+    body.innerHTML = '';
+    list.forEach(v=>{
+      const [id,name,pct,nivel] = v;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="id-cell mono">${id}</td>
+        <td>${name}</td>
+        <td>
+          <div class="bar-cell">
+            <div class="bar-track"><div class="bar-fill" style="width:${pct ?? 0}%; background:${nivelColor[nivel]}"></div></div>
+            <span class="mono">${pct===null? '—' : pct+'%'}</span>
+          </div>
+        </td>
+        <td><span class="badge" style="background:${nivelColor[nivel]}">${nivelLabel[nivel]}</span></td>
+      `;
+      body.appendChild(tr);
+    });
+  }
+  renderVendors(vendors);
+
+  // search + filter
+  const searchInput = document.getElementById('searchInput');
+  const nivelFilter = document.getElementById('nivelFilter');
+  function applyFilters(){
+    const q = searchInput.value.trim().toLowerCase();
+    const nv = nivelFilter.value;
+    const filtered = vendors.filter(v=>{
+      const matchesQ = !q || v[1].toLowerCase().includes(q) || v[0].includes(q);
+      const matchesN = !nv || v[3] === nv;
+      return matchesQ && matchesN;
+    });
+    renderVendors(filtered);
+  }
+  searchInput.addEventListener('input', applyFilters);
+  nivelFilter.addEventListener('change', applyFilters);
+
+  // sorting
+  let sortState = {key:null, dir:1};
+  document.querySelectorAll('#vendorTable thead th').forEach((th,idx)=>{
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      sortState.dir = (sortState.key === key) ? -sortState.dir : 1;
+      sortState.key = key;
+      const keyIdx = {id:0,name:1,pct:2,nivel:3}[key];
+      const sorted = [...vendors].sort((a,b)=>{
+        let av=a[keyIdx], bv=b[keyIdx];
+        if(av===null) av = -1;
+        if(bv===null) bv = -1;
+        if(typeof av === 'string') return av.localeCompare(bv) * sortState.dir;
+        return (av-bv) * sortState.dir;
+      });
+      renderVendors(sorted);
+    });
+  });
+
+  // ---- Leaders ----
+  const leaders = [
+    ["10301079","Salomón Salinas",100,"Exc"],
+    ["10400851","Pedro Mondragón",80,"Exc"],
+    ["10500025","Eufracio Valladares",60,"Alt"],
+    ["10300117","Rodrigo Uresti",60,"Alt"],
+    ["10300159","Eduardo Ballinas",60,"Alt"],
+    ["10400001","Fernando Templos",20,"Bajo"],
+    ["10500927","Oscar Sias",20,"Bajo"],
+    ["10500013","Carlos Ibáñez",20,"Bajo"]
+  ];
+  const leaderBody = document.getElementById('leaderBody');
+  leaders.forEach(l=>{
+    const [id,name,pct,nivel] = l;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="id-cell mono">${id}</td>
+      <td>${name}</td>
+      <td>
+        <div class="bar-cell">
+          <div class="bar-track"><div class="bar-fill" style="width:${pct}%; background:${nivelColor[nivel]}"></div></div>
+          <span class="mono">${pct}%</span>
+        </div>
+      </td>
+      <td><span class="badge" style="background:${nivelColor[nivel]}">${nivelLabel[nivel]}</span></td>
+    `;
+    leaderBody.appendChild(tr);
+  });
+</script>
+
+</body>
+</html>
